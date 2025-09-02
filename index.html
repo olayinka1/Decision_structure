@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INT1010 Test Generator</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .intro {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .topics-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .topic-checkbox {
+            display: flex;
+            align-items: center;
+        }
+        
+        .topic-checkbox input {
+            margin-right: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .question-count {
+            display: flex;
+            align-items: center;
+        }
+        
+        .question-count input {
+            width: 60px;
+            padding: 8px;
+            margin: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .quiz-container {
+            display: none;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .options {
+            margin-left: 20px;
+        }
+        
+        .option {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .option input {
+            margin-right: 10px;
+            margin-top: 5px;
+        }
+        
+        .code-snippet {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 10px 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        
+        .review-list {
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .correct {
+            color: var(--success);
+        }
+        
+        .incorrect {
+            color: var(--accent);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #eee;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .timer {
+            text-align: right;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .topics-selection {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>INT1010 Test Generator</h1>
+            <p class="intro">Test your knowledge of Repetition Structures in Programming</p>
+        </header>
+        
+        <div class="card" id="setup-screen">
+            <h2>Test Setup</h2>
+            <p>Select topics to include in your test:</p>
+            
+            <div class="topics-selection">
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic1" checked>
+                    <label for="topic1">Introduction to Repetition Structures</label>
+                </div>
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic2" checked>
+                    <label for="topic2">The while Loop</label>
+                </div>
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic3" checked>
+                    <label for="topic3">The for Loop</label>
+                </div>
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic4" checked>
+                    <label for="topic4">Calculating a Running Total</label>
+                </div>
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic5" checked>
+                    <label for="topic5">Sentinels</label>
+                </div>
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic6" checked>
+                    <label for="topic6">Input Validation Loops</label>
+                </div>
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic7" checked>
+                    <label for="topic7">Nested Loops</label>
+                </div>
+                <div class="topic-checkbox">
+                    <input type="checkbox" id="topic8" checked>
+                    <label for="topic8">Turtle Graphics with Loops</label>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <div class="question-count">
+                    <label for="num-questions">Number of Questions:</label>
+                    <input type="number" id="num-questions" min="1" max="50" value="10">
+                </div>
+                
+                <button id="start-btn">Generate Test</button>
+            </div>
+        </div>
+        
+        <div class="quiz-container" id="quiz-screen">
+            <div class="timer" id="timer">Time: 00:00</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div id="question-container"></div>
+            
+            <div class="navigation">
+                <button id="prev-btn">Previous</button>
+                <button id="next-btn">Next</button>
+                <button id="submit-btn" style="display: none;">Submit Test</button>
+            </div>
+        </div>
+        
+        <div class="card results" id="results-screen">
+            <h2>Test Results</h2>
+            <div class="score" id="score"></div>
+            <p id="feedback"></p>
+            
+            <div class="review-list" id="review-container"></div>
+            
+            <button id="restart-btn">Take Another Test</button>
+        </div>
+    </div>
+
+    <script>
+        // Question database organized by topic
+        const questionBank = {
+            topic1: [
+                {
+                    question: "What is the main disadvantage of duplicating code to perform repetitive tasks?",
+                    options: [
+                        "Makes the program larger and time-consuming to write",
+                        "Requires more advanced programming skills",
+                        "Makes the program run slower",
+                        "Requires special hardware"
+                    ],
+                    answer: 0,
+                    explanation: "Duplicating code makes programs larger, more time-consuming to write, and harder to maintain because changes need to be made in multiple places."
+                },
+                {
+                    question: "What is a repetition structure in programming?",
+                    options: [
+                        "A structure that makes the computer repeat code as necessary",
+                        "A structure that organizes code into functions",
+                        "A structure that handles errors in programs",
+                        "A structure that stores multiple values"
+                    ],
+                    answer: 0,
+                    explanation: "A repetition structure allows the computer to repeat a block of code multiple times, which is more efficient than duplicating code."
+                }
+            ],
+            topic2: [
+                {
+                    question: "What are the two main parts of a while loop?",
+                    options: [
+                        "A condition and statements to repeat",
+                        "A variable and a value",
+                        "An input and an output",
+                        "A function and a parameter"
+                    ],
+                    answer: 0,
+                    explanation: "A while loop consists of a condition that is tested for true/false and statements that are repeated as long as the condition remains true."
+                },
+                {
+                    question: "Why is a while loop called a pretest loop?",
+                    options: [
+                        "It tests the condition before performing an iteration",
+                        "It tests the condition after performing an iteration",
+                        "It was created before the for loop",
+                        "It requires a preliminary test before it can be used"
+                    ],
+                    answer: 0,
+                    explanation: "A while loop is a pretest loop because it tests the condition before each iteration of the loop body."
+                },
+                {
+                    question: "What is an infinite loop?",
+                    options: [
+                        "A loop that does not have a way to stop and continues indefinitely",
+                        "A loop that runs exactly 100 times",
+                        "A loop that contains an infinite number of statements",
+                        "A loop that can only be stopped by turning off the computer"
+                    ],
+                    answer: 0,
+                    explanation: "An infinite loop occurs when the loop condition never becomes false, causing the loop to run indefinitely until the program is interrupted."
+                },
+                {
+                    question: "What is the term for one execution of the body of a loop?",
+                    options: [
+                        "Iteration",
+                        "Repetition",
+                        "Cycle",
+                        "Revolution"
+                    ],
+                    answer: 0,
+                    explanation: "Each time the loop body executes is called an iteration."
+                }
+            ],
+            topic3: [
+                {
+                    question: "What type of loop is a for loop best suited for?",
+                    options: [
+                        "Count-controlled loops",
+                        "Condition-controlled loops",
+                        "User-controlled loops",
+                        "Time-controlled loops"
+                    ],
+                    answer: 0,
+                    explanation: "A for loop is designed as a count-controlled loop that iterates a specific number of times."
+                },
+                {
+                    question: "What is the purpose of the target variable in a for loop?",
+                    options: [
+                        "To reference each item in a sequence as the loop iterates",
+                        "To store the final value after the loop completes",
+                        "To control the number of loop iterations",
+                        "To store the loop condition"
+                    ],
+                    answer: 0,
+                    explanation: "The target variable references each item in a sequence as the loop iterates once for each item."
+                },
+                {
+                    question: "What does the range function with three arguments provide?",
+                    options: [
+                        "Starting value, ending limit, and step value",
+                        "Minimum value, maximum value, and default value",
+                        "Variable name, start value, and end value",
+                        "Loop counter, condition, and increment"
+                    ],
+                    answer: 0,
+                    explanation: "The range function with three arguments accepts a starting value, ending limit, and step value to control the iteration."
+                },
+                {
+                    question: "How would you create a sequence that ranges from 10 down to 1?",
+                    options: [
+                        "range(10, 0, -1)",
+                        "range(1, 10, -1)",
+                        "range(10, 1)",
+                        "range(0, 10, -1)"
+                    ],
+                    answer: 0,
+                    explanation: "range(10, 0, -1) creates a sequence starting at 10, decrementing by 1 each time, until it reaches but does not include 0."
+                }
+            ],
+            topic4: [
+                {
+                    question: "What is a running total in programming?",
+                    options: [
+                        "The accumulated sum of a series of numbers",
+                        "The speed at which a program executes",
+                        "The total number of iterations a loop performs",
+                        "The number of variables in a program"
+                    ],
+                    answer: 0,
+                    explanation: "A running total is the accumulated sum of a series of numbers, often calculated using a loop and an accumulator variable."
+                },
+                {
+                    question: "Which operator is equivalent to: total = total + number?",
+                    options: [
+                        "total += number",
+                        "total =+ number",
+                        "total ++ number",
+                        "total == number"
+                    ],
+                    answer: 0,
+                    explanation: "The += operator is an augmented assignment operator that adds the right operand to the left operand and assigns the result to the left operand."
+                }
+            ],
+            topic5: [
+                {
+                    question: "What is a sentinel in the context of loops?",
+                    options: [
+                        "A special value that marks the end of a sequence of items",
+                        "A variable that counts loop iterations",
+                        "A value that triggers an error in the program",
+                        "A security feature that prevents infinite loops"
+                    ],
+                    answer: 0,
+                    explanation: "A sentinel is a special value that marks the end of a sequence of items. When encountered, it signals the loop to terminate."
+                },
+                {
+                    question: "Which of the following would make a good sentinel value for a program processing positive numbers?",
+                    options: [
+                        "-1",
+                        "0",
+                        "100",
+                        "1"
+                    ],
+                    answer: 0,
+                    explanation: "-1 would make a good sentinel value for positive numbers as it's distinctive and wouldn't be confused with valid input data."
+                }
+            ],
+            topic6: [
+                {
+                    question: "What does GIGO stand for in programming?",
+                    options: [
+                        "Garbage In, Garbage Out",
+                        "Good Input, Good Output",
+                        "General Input, General Output",
+                        "Gated Input, Gated Output"
+                    ],
+                    answer: 0,
+                    explanation: "GIGO means 'Garbage In, Garbage Out' - if you provide bad input to a program, you'll get bad output."
+                },
+                {
+                    question: "What is the purpose of an input validation loop?",
+                    options: [
+                        "To inspect input before it is processed by the program",
+                        "To speed up the input process",
+                        "To convert input to a different format",
+                        "To store input in a temporary buffer"
+                    ],
+                    answer: 0,
+                    explanation: "Input validation loops inspect user input before processing to ensure it meets certain criteria, preventing bad data from affecting program output."
+                }
+            ],
+            topic7: [
+                {
+                    question: "What is a nested loop?",
+                    options: [
+                        "A loop that is contained inside another loop",
+                        "A loop with multiple conditions",
+                        "A loop that runs in reverse order",
+                        "A loop that contains function calls"
+                    ],
+                    answer: 0,
+                    explanation: "A nested loop is a loop that appears inside the body of another loop, allowing for more complex iteration patterns."
+                },
+                {
+                    question: "If an outer loop iterates 5 times and an inner loop iterates 3 times, how many total iterations will the inner loop have?",
+                    options: [
+                        "15",
+                        "5",
+                        "3",
+                        "8"
+                    ],
+                    answer: 0,
+                    explanation: "The inner loop completes all its iterations for each iteration of the outer loop, so 5 × 3 = 15 total iterations."
+                }
+            ],
+            topic8: [
+                {
+                    question: "How can loops be used with turtle graphics?",
+                    options: [
+                        "To repeat drawing commands and create complex designs",
+                        "To speed up the drawing process",
+                        "To change the color of the turtle",
+                        "To make the turtle move randomly"
+                    ],
+                    answer: 0,
+                    explanation: "Loops can repeat drawing commands in turtle graphics to create complex patterns and designs with minimal code."
+                }
+            ]
+        };
+
+        // DOM elements
+        const setupScreen = document.getElementById('setup-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionContainer = document.getElementById('question-container');
+        const progressBar = document.getElementById('progress');
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const feedbackElement = document.getElementById('feedback');
+        const reviewContainer = document.getElementById('review-container');
+        
+        // Quiz state variables
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let startTime;
+        let timerInterval;
+        
+        // Initialize the application
+        function init() {
+            startBtn.addEventListener('click', startQuiz);
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', showResults);
+            restartBtn.addEventListener('click', resetQuiz);
+        }
+        
+        // Start the quiz
+        function startQuiz() {
+            // Get selected topics
+            const selectedTopics = [];
+            for (let i = 1; i <= 8; i++) {
+                if (document.getElementById(`topic${i}`).checked) {
+                    selectedTopics.push(`topic${i}`);
+                }
+            }
+            
+            // Get number of questions
+            const numQuestions = parseInt(document.getElementById('num-questions').value);
+            
+            // Generate questions from selected topics
+            generateQuestions(selectedTopics, numQuestions);
+            
+            // Initialize user answers array
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            
+            // Show quiz screen
+            setupScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            
+            // Start timer
+            startTime = new Date();
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Show first question
+            showQuestion(0);
+        }
+        
+        // Generate questions from selected topics
+        function generateQuestions(topics, numQuestions) {
+            currentQuestions = [];
+            
+            // Collect all questions from selected topics
+            let allQuestions = [];
+            topics.forEach(topic => {
+                if (questionBank[topic]) {
+                    allQuestions = allQuestions.concat(questionBank[topic]);
+                }
+            });
+            
+            // Shuffle questions
+            shuffleArray(allQuestions);
+            
+            // Select the requested number of questions
+            currentQuestions = allQuestions.slice(0, Math.min(numQuestions, allQuestions.length));
+        }
+        
+        // Shuffle array using Fisher-Yates algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        // Display a question
+        function showQuestion(index) {
+            // Update progress bar
+            progressBar.style.width = `${((index + 1) / currentQuestions.length) * 100}%`;
+            
+            // Display the question
+            const question = currentQuestions[index];
+            let questionHTML = `
+                <div class="question">
+                    <div class="question-text">${index + 1}. ${question.question}</div>
+                    <div class="options">
+            `;
+            
+            question.options.forEach((option, i) => {
+                const isChecked = userAnswers[index] === i ? 'checked' : '';
+                questionHTML += `
+                    <div class="option">
+                        <input type="radio" id="q${index}_opt${i}" name="question${index}" value="${i}" ${isChecked} onchange="setAnswer(${index}, ${i})">
+                        <label for="q${index}_opt${i}">${option}</label>
+                    </div>
+                `;
+            });
+            
+            questionHTML += `</div></div>`;
+            questionContainer.innerHTML = questionHTML;
+            
+            // Update navigation buttons
+            prevBtn.disabled = index === 0;
+            nextBtn.style.display = index === currentQuestions.length - 1 ? 'none' : 'block';
+            submitBtn.style.display = index === currentQuestions.length - 1 ? 'block' : 'none';
+        }
+        
+        // Set the user's answer
+        function setAnswer(questionIndex, answerIndex) {
+            userAnswers[questionIndex] = answerIndex;
+        }
+        
+        // Show previous question
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+        
+        // Show next question
+        function showNextQuestion() {
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+        
+        // Update the timer
+        function updateTimer() {
+            const now = new Date();
+            const elapsedTime = new Date(now - startTime);
+            const minutes = elapsedTime.getMinutes().toString().padStart(2, '0');
+            const seconds = elapsedTime.getSeconds().toString().padStart(2, '0');
+            timerElement.textContent = `Time: ${minutes}:${seconds}`;
+        }
+        
+        // Show results
+        function showResults() {
+            // Stop timer
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            let correctCount = 0;
+            currentQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.answer) {
+                    correctCount++;
+                }
+            });
+            
+            const score = (correctCount / currentQuestions.length) * 100;
+            
+            // Display score
+            scoreElement.textContent = `${score.toFixed(1)}%`;
+            feedbackElement.textContent = `You answered ${correctCount} out of ${currentQuestions.length} questions correctly.`;
+            
+            // Display review
+            reviewContainer.innerHTML = '';
+            currentQuestions.forEach((question, index) => {
+                const isCorrect = userAnswers[index] === question.answer;
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'question';
+                reviewItem.innerHTML = `
+                    <div class="question-text">${index + 1}. ${question.question} 
+                        <span class="${isCorrect ? 'correct' : 'incorrect'}">(${isCorrect ? 'Correct' : 'Incorrect'})</span>
+                    </div>
+                    <div class="options">
+                        ${question.options.map((option, i) => `
+                            <div class="option" style="${i === question.answer ? 'color: var(--success); font-weight: bold;' : 
+                                userAnswers[index] === i && !isCorrect ? 'color: var(--accent); text-decoration: line-through;' : ''}">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="explanation"><strong>Explanation:</strong> ${question.explanation}</div>
+                `;
+                reviewContainer.appendChild(reviewItem);
+            });
+            
+            // Show results screen
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+        }
+        
+        // Reset the quiz
+        function resetQuiz() {
+            currentQuestions = [];
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            
+            // Reset UI
+            resultsScreen.style.display = 'none';
+            setupScreen.style.display = 'block';
+            timerElement.textContent = 'Time: 00:00';
+            progressBar.style.width = '0%';
+        }
+        
+        // Initialize the application when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
